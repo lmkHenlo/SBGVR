@@ -41,6 +41,9 @@ for (const [grip, stick, cap] of [["Left", "Right", "B"], ["Right", "Left", "Y"]
     GLYPHS.push({ name: `Grip${grip}+Stick${stick}${dir ? "_" + dir : ""}`, kind: "combo", grip, inner: { kind: "stick", side: stick, dir } });
   GLYPHS.push({ name: `Grip${grip}+Button${cap}`, kind: "combo", grip, inner: { kind: "cap", cap } });
 }
+// Pause (Start): the grip button with A, or with X mirrored. Added last, so the cells above keep their places.
+for (const [grip, cap] of [["Left", "A"], ["Right", "X"]])
+  GLYPHS.push({ name: `Grip${grip}+Button${cap}`, kind: "combo", grip, inner: { kind: "cap", cap } });
 
 function el(name, attrs, parent) {
   const e = document.createElementNS(NS, name);
