@@ -15,9 +15,9 @@ namespace SBGVR.Hud
 {
     /// <summary>
     /// While you play with Meta Quest Touch controllers (VR Controls.MotionControls), the game's button prompts
-    /// show the controllers' own buttons instead of an Xbox controller's: A, B, X, Y and Menu, the thumbsticks
+    /// show the controllers' own buttons instead of an Xbox controller's: A, B, X and Y, the thumbsticks
     /// (L, R), triggers (LT, RT) and grip buttons (LG, RG), outlined in the left or right controller's colour. Each prompt shows the button that sends its gamepad input (MotionControls), including
-    /// MirrorButtons; the D-pad and View button, which take the grip button held, show both.
+    /// MirrorButtons; the D-pad, View and Start (pause), which take the grip button held, show both.
     /// </summary>
     /// <remarks>
     /// The game draws every prompt from its current icon set (InputManager.currentDeviceIconSet): sprites for
@@ -49,14 +49,17 @@ namespace SBGVR.Hud
             "GripRight+StickLeft", "GripRight+StickLeft_Up", "GripRight+StickLeft_Down",
             "GripRight+StickLeft_LeftDir", "GripRight+StickLeft_RightDir", "GripRight+StickLeft_Horizontal",
             "GripRight+StickLeft_Vertical", "GripRight+ButtonY",
+            "GripLeft+ButtonA", "GripRight+ButtonX",
         };
 
         /// <summary>
         /// Gamepad binding → icon, as MotionControls sends them: the left controller moves (left stick, X/Y, LB,
         /// LT), the right one turns the camera and swings (right stick, A/B, RB, RT); the left grip button held
-        /// turns the right thumbstick into the D-pad and B into View; Menu is Start. The X button and pressing the
-        /// left thumbstick both send X (west); its prompts (Interact, and leaving the golf cart) show the
-        /// thumbstick press.
+        /// turns the right thumbstick into the D-pad, B into View and A into Start. Start's prompt (pause) shows the
+        /// left grip button + A rather than the Menu button, which also sends Start: through SteamVR the Menu
+        /// button opens SteamVR's menu instead, while the grip button + A pauses with every runtime. The X button
+        /// and pressing the left thumbstick both send X (west); its prompts (Interact, and leaving the golf cart)
+        /// show the thumbstick press.
         /// </summary>
         /// <remarks>
         /// Follows MotionControls.ReadState, which decides what each button sends. Change it together with
@@ -90,7 +93,7 @@ namespace SBGVR.Hud
             ["<Gamepad>/rightStick/left"] = "StickRight_LeftDir",
             ["<Gamepad>/rightStick/right"] = "StickRight_RightDir",
             ["<Gamepad>/rightStickPress"] = "StickRight_Press",
-            ["<Gamepad>/start"] = "ButtonMenu",
+            ["<Gamepad>/start"] = "GripLeft+ButtonA",
             ["<Gamepad>/select"] = "GripLeft+ButtonB",
             ["<Gamepad>/dpad"] = "GripLeft+StickRight",
             ["<Gamepad>/dpad/x"] = "GripLeft+StickRight_Horizontal",
@@ -103,7 +106,8 @@ namespace SBGVR.Hud
 
         /// <summary>
         /// The same with VR Controls.MirrorButtons: the right controller moves and the left one turns the camera
-        /// and swings, X and Y act as A and B, the right grip button opens the D-pad layer. Menu stays Start.
+        /// and swings, X and Y act as A and B, the right grip button opens the D-pad layer, so pause shows the
+        /// right grip button + X.
         /// </summary>
         internal static readonly Dictionary<string, string> MirroredLayout = Mirror(Layout);
 
@@ -310,7 +314,7 @@ namespace SBGVR.Hud
 
         /// <summary>
         /// Swaps each controller part for the other controller's (A↔X, B↔Y, left↔right thumbstick, trigger and
-        /// grip button). Directions stay as they are, and Menu stays: it only exists on the left controller.
+        /// grip button). Directions stay as they are.
         /// </summary>
         private static Dictionary<string, string> Mirror(Dictionary<string, string> layout)
         {
