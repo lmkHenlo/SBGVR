@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- With Meta Quest Touch controllers, the pause prompt shows the left grip button + A (the right grip button + X with `MirrorButtons`) instead of the Menu button. Through SteamVR the Menu button opens SteamVR's menu, so the prompt showed a button that didn't pause; the grip button + A pauses with every runtime.
+
 ## [1.5.0] - 2026-11-18
 
 ### Added
