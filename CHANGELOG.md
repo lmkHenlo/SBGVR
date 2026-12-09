@@ -8,9 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **OpenXR controller haptics** (`VR Controls` → `HapticStrength`, default `1`, range `0` to `2`; `0` turns vibration off). Vibrates OpenXR controllers for swing hits, weapon shots, knockouts, nearby explosions and impacts (even with `ScreenShake` at 0), item uses, freezing/chilling, sinking a putt, and rising rumble while charging a swing, the railgun or the fireball.
+- **Super Battle Golf 1.5.0 item support:** VR motion aiming, world-space reticles, aim points, motion camera and haptics for the Fireball (including pitch aiming and charge rumble during charge-up), Switcheroo (including controller/head lock-on aiming) and Wall (including controller/head placement and reticle distance matching the wall preview).
+
 ### Fixed
 
 - With Meta Quest Touch controllers, the pause prompt shows the left grip button + A (the right grip button + X with `MirrorButtons`) instead of the Menu button. Through SteamVR the Menu button opens SteamVR's menu, so the prompt showed a button that didn't pause; the grip button + A pauses with every runtime.
+- World-space timer bars work again on Super Battle Golf 1.5.0 (`TimerBarUi`, which replaced `JumboBurgerGiantFormTimerUi`).
+- UI particle effects on screen-space menus (such as the Match Setup → Courses new-course notification badge ring) no longer stretch into diagonal lines in VR: `UIParticle`'s hidden baking camera is now kept non-stereo.
 
 ## [1.5.0] - 2026-11-18
 

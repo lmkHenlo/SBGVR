@@ -96,5 +96,16 @@ For each build, with SteamVR running and SteamVR set as the OpenXR runtime:
     - The button layout agrees everywhere, once with `MirrorButtons` off and once on: for each row of the README's Motion controls table (or the mirrored table), the button named there does that action in the game, the controller layout panel in the main menu labels that button with it, and the action's prompt shows that button.
     - Use the keyboard or mouse: the prompts switch to keyboard icons; use a controller again: back to Meta icons. With a gamepad plugged in, using it shows Xbox icons, and a controller brings Meta icons back. Stopping VR brings the game's icons back.
 18. Camera distance: in VR, Settings → Graphics shows the Field of View slider as Camera Distance (100% on a fresh config, 50% to 175% in 5% steps, with the mouse and the controllers). Moving it moves the third-person camera closer or further while you watch, the value is kept after a restart (`CameraDistance`), and the flat-screen field of view is unchanged. With VR off, the slider is Field of View with its own value.
+19. Haptics (`HapticStrength`), with OpenXR controllers:
+    - Charge and hit a golf swing: light rising rumble while charging, and a hit pulse on both controllers that scales with power (stronger when overcharged).
+    - Fire weapons (pistol, elephant gun, rocket launcher, railgun, freeze bomb, fireball, switcheroo): aiming hand (`DominantHand`) kicks on each shot, with rising charge rumble while charging the railgun or fireball.
+    - Place a wall, plant a landmine, trigger explosions nearby (also with `ScreenShake` at 0), get knocked out, and sink a putt (short double pulse).
+    - With `HapticStrength` = 0, no vibration plays; with Diagnostics on, `[diag] Haptics:` lines appear in `LogOutput.log`.
+20. Super Battle Golf 1.5.0 items and fixes:
+    - Fireball: world-space reticle and aim line sit at the aim point; pitch steering stays active while charging (including on an airhorn reaction) and holds during post-launch recovery.
+    - Switcheroo: lock-on picks targets around the controller/head aim, and the world-space reticle and aim line match the shot.
+    - Wall: placement preview follows the controller/head aim, the wall reticle sits at the preview's distance, and no aim line is drawn.
+    - World-space timer bars (`TimerBarUi`, e.g. Jumbo Burger giant form) appear in the world over the player without doubling.
+    - In Match Setup → Courses, the new-course notification dot animates as a clean ring with no diagonal white lines.
 
 Send `LogOutput.log` from the session with notes on each step.
