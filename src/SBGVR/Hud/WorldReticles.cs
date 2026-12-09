@@ -65,6 +65,9 @@ namespace SBGVR.Hud
         /// <summary>For each entry in <see cref="_reticles"/>: whether it's the wall placement reticle.</summary>
         private readonly List<bool> _isWall = new List<bool>();
         private static bool _wallAimUnavailable;
+        internal static bool WallAimPatchApplied;
+        private static Vector3 _cachedWallAimPoint;
+        private static int _cachedWallAimFrame = -1;
         private float _logDistance;
         private bool _wasShowing;
 
@@ -197,7 +200,7 @@ namespace SBGVR.Hud
 
         private static readonly List<Graphic> Graphics = new List<Graphic>();
         private static readonly Vector3[] Corners = new Vector3[4];
-        private readonly HashSet<string> _loggedCentres = new HashSet<string>();
+        private readonly HashSet<Component> _loggedCentres = new HashSet<Component>();
 
         /// <summary>The middle of everything the reticle draws, in world space.</summary>
         private static bool TryGetDrawnCentre(Transform reticle, out Vector3 centre)
@@ -226,16 +229,34 @@ namespace SBGVR.Hud
         /// <summary>Logs once per reticle how far its drawn middle sits from its origin, for bug reports.</summary>
         private void LogCentreOffset(Component reticle, Vector3 origin)
         {
-            if (!Settings.DiagnosticsEnabled.Value || !_loggedCentres.Add(reticle.name)) return;
+            if (!Settings.DiagnosticsEnabled.Value || !_loggedCentres.Add(reticle)) return;
             var scale = reticle.transform.lossyScale.y;
             var offset = scale > 0f ? reticle.transform.InverseTransformVector(AimPoint - origin) : Vector3.zero;
             Plugin.Log.LogInfo($"[diag] Aim line: '{reticle.name}' is drawn centred {offset.x:0.#}, {offset.y:0.#} " +
                                "HUD units from its origin; the line ends at the drawn centre.");
         }
 
+        internal static void RecordWallAimPoint(Vector3 point)
+        {
+            _cachedWallAimPoint = point;
+            _cachedWallAimFrame = Time.frameCount;
+        }
+
         /// <summary>The game's own wall placement point, or false if unavailable.</summary>
         private static bool TryGetWallAimPoint(out Vector3 point)
         {
+            if (WallAimPatchApplied)
+            {
+                if (Time.frameCount - _cachedWallAimFrame <= 1)
+                {
+                    point = _cachedWallAimPoint;
+                    return true;
+                }
+
+                point = default;
+                return false;
+            }
+
             point = default;
             if (_wallAimUnavailable) return false;
 
@@ -278,6 +299,18 @@ namespace SBGVR.Hud
 
             var distance = nearest < float.MaxValue ? nearest : SkyDistance;
             return Mathf.Clamp(distance, MinimumDistance, MaximumDistance);
+        }
+    }
+
+    /// <summary>Caches the game's own wall placement point each frame so <see cref="WorldReticles"/> doesn't re-raycast it.</summary>
+    [HarmonyPatch]
+    internal static class WallAimPointPatches
+    {
+        [HarmonyPatch(typeof(PlayerInventory), nameof(PlayerInventory.TryGetWallAimPoint))]
+        [HarmonyPostfix]
+        private static void AfterTryGetWallAimPoint(PlayerInventory __instance, bool __result, Vector3 aimPoint)
+        {
+            if (__result && __instance.isLocalPlayer) WorldReticles.RecordWallAimPoint(aimPoint);
         }
     }
 }

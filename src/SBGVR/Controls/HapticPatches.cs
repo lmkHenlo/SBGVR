@@ -156,8 +156,38 @@ namespace SBGVR.Controls
                 // Before anything else: the stack walk below isn't free, and most of the time nothing would play.
                 if (!Haptics.Active || settings == null) return;
 
-                var cause = Cause();
-                if (cause.StartsWith("PlayerInventory.", StringComparison.Ordinal)) return;
+                var cam = GameManager.CameraGameplaySettings;
+                string cause = null;
+                bool isFootstep = false, isLanding = false;
+                if (cam != null)
+                {
+                    if (ReferenceEquals(settings, cam.RocketLaunchScreenshakeSettings) ||
+                        ReferenceEquals(settings, cam.FreezeBombShotScreenshakeSettings) ||
+                        ReferenceEquals(settings, cam.LandminePlantJamScreenshakeSettings) ||
+                        ReferenceEquals(settings, cam.LandminePlantStompScreenshakeSettings) ||
+                        ReferenceEquals(settings, cam.FireballChargeUpScreenshakeSettings) ||
+                        ReferenceEquals(settings, cam.FireballLaunchScreenshakeSettings))
+                        return;
+
+                    if (ReferenceEquals(settings, cam.JumboBurgerGiantFormFootstepScreenshakeSettings))
+                    {
+                        isFootstep = true;
+                        cause = "giant footstep";
+                    }
+                    else if (ReferenceEquals(settings, cam.JumboBurgerGiantFormLandingScreenshakeSettings))
+                    {
+                        isLanding = true;
+                        cause = "giant landing";
+                    }
+                }
+
+                if (cause == null)
+                {
+                    cause = Cause();
+                    if (cause.StartsWith("PlayerInventory.", StringComparison.Ordinal)) return;
+                    isFootstep = cause.StartsWith("PlayerMovement.", StringComparison.Ordinal) && cause.Contains("Footstep");
+                    isLanding = cause.StartsWith("PlayerMovement.", StringComparison.Ordinal) && cause.Contains("Landing");
+                }
 
                 var falloff = 1f;
                 if (source.HasValue)
@@ -170,12 +200,12 @@ namespace SBGVR.Controls
 
                 var factor = falloff * Mathf.Clamp(intensityFactor, 0f, 1.5f);
                 float strength, seconds;
-                if (cause.StartsWith("PlayerMovement.", StringComparison.Ordinal) && cause.Contains("Footstep"))
+                if (isFootstep)
                 {
                     strength = 0.3f * factor;
                     seconds = 0.06f;
                 }
-                else if (cause.StartsWith("PlayerMovement.", StringComparison.Ordinal) && cause.Contains("Landing"))
+                else if (isLanding)
                 {
                     strength = 0.8f * factor;
                     seconds = 0.2f;

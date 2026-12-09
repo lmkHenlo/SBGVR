@@ -265,8 +265,9 @@ namespace SBGVR.Controls
         /// <summary>Stops both controllers and forgets their pulses.</summary>
         private void Stop()
         {
+            if (_both == null) return;
             var now = Time.unscaledTime;
-            foreach (var channel in new[] { _left, _right })
+            foreach (var channel in _both)
             {
                 channel.Pulses.Clear();
                 channel.Hold = 0f;

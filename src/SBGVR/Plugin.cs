@@ -66,6 +66,7 @@ namespace SBGVR
             else
                 Skipped("World-space markers: icons up to MarkerViewAngle", "World-space markers");
             Add(host, "World-space reticles", typeof(Hud.WorldReticles));
+            Hud.WorldReticles.WallAimPatchApplied = Patch("World-space reticles: wall aim point", typeof(Hud.WallAimPointPatches));
             Add(host, "Aim line", typeof(Hud.AimLine));
             Patch("World-space lock-on reticles, airhorn targets, timers and popups", typeof(Hud.MoreMarkerPatches));
             if (Patch("Menu lists clipped in VR", typeof(Hud.VrUiMaskPatches)))

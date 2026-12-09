@@ -24,6 +24,7 @@ namespace SBGVR.Hud
         {
             if (__result != null &&
                 __result.stereoTargetEye != StereoTargetEyeMask.None &&
+                __result.orthographic &&
                 __result.name == BakingCameraName)
             {
                 __result.stereoTargetEye = StereoTargetEyeMask.None;
