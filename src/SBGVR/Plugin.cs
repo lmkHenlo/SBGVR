@@ -82,6 +82,13 @@ namespace SBGVR
                 // The icon set is swapped every frame anyway; the patch only saves the frame after a device switch.
                 Patch("Meta Quest button prompts: on device switch", typeof(Hud.MetaButtonPromptPatches));
                 Add(host, "Meta Quest button prompts", typeof(Hud.MetaButtonPrompts));
+                // Each group of moments is patched on its own; without the Haptics component they do nothing.
+                Add(host, "Haptics", typeof(Controls.Haptics));
+                Patch("Haptics: swing hits", typeof(Controls.HapticSwingPatches));
+                Patch("Haptics: gun shots", typeof(Controls.HapticWeaponPatches));
+                Patch("Haptics: knockouts", typeof(Controls.HapticKnockoutPatches));
+                Patch("Haptics: explosions and impacts", typeof(Controls.HapticExplosionPatches));
+                Patch("Haptics: items, freezing, sinking a putt", typeof(Controls.HapticMomentPatches));
                 if (Settings.MotionCamera.Value)
                 {
                     Add(host, "Motion camera", typeof(Controls.MotionCamera));

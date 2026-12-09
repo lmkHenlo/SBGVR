@@ -57,6 +57,7 @@ namespace SBGVR
         internal static ConfigEntry<float> MotionCameraMovement;
         internal static ConfigEntry<float> MotionCameraMaxYaw;
         internal static ConfigEntry<float> MotionCameraMaxPitch;
+        internal static ConfigEntry<float> HapticStrength;
 
         internal static ConfigEntry<bool> FirstPerson;
         internal static ConfigEntry<Key> FirstPersonKey;
@@ -211,6 +212,10 @@ namespace SBGVR
                 new ConfigDescription("The furthest the controller tilts the camera up or down while aiming, in degrees. " +
                     "0 = left and right only.",
                     new AcceptableValueRange<float>(0f, 30f)));
+            HapticStrength = config.Bind(controls, "HapticStrength", 1f,
+                new ConfigDescription("Strength of VR controller vibration for swings, shots, knockouts, explosions and other " +
+                    "moments, while playing with OpenXR controllers. 0 = off, 1 = default, up to 2 for stronger light pulses.",
+                    new AcceptableValueRange<float>(0f, 2f)));
 
             const string firstPerson = "VR First Person";
             FirstPerson = config.Bind(firstPerson, "FirstPerson", false,
