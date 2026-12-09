@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 1.0.0 is the first public release. Versions 0.1.0 to 0.2.17 are pre-release test builds that were never published; each was built from the commit that set its version number. Dates are in US Central time.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-09
 
 ### Added
 
