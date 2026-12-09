@@ -33,6 +33,7 @@ namespace SBGVR.Controls
             yield return Method(typeof(PlayerInventory), "GetFirearmAimPoint");
             yield return Method(typeof(PlayerInventory), "GetFreezeBombAimDirection");
             yield return Method(typeof(PlayerInventory), "TryGetThunderstormAimPoint");
+            yield return Method(typeof(PlayerInventory), "TryGetWallAimPoint");
             yield return Method(typeof(PlayerAnimatorIo), "UpdateAimingAngle");
             yield return Method(typeof(PlayerMovement), "AlignWithCameraImmediately");
         }
@@ -66,19 +67,19 @@ namespace SBGVR.Controls
     }
 
     /// <summary>
-    /// The rocket launcher's lock-on (the orange reticle) picks its target around the camera's aim. Golf swings
-    /// use the same method for their homing target, so it's only redirected while the rocket launcher asks.
+    /// The rocket launcher's and switcheroo's lock-on (the orange reticle) picks its target around the camera's aim.
+    /// Golf swings use the same method for their homing target, so it's only redirected while those weapons ask.
     /// </summary>
     [HarmonyPatch]
     internal static class ControllerAimLockOnPatches
     {
-        private static readonly MethodInfo TransformOfForRocketLauncher =
-            AccessTools.Method(typeof(ControllerAim), nameof(ControllerAim.TransformOfForRocketLauncher));
+        private static readonly MethodInfo TransformOfForLockOnWeapon =
+            AccessTools.Method(typeof(ControllerAim), nameof(ControllerAim.TransformOfForLockOnWeapon));
 
         [HarmonyPatch(typeof(PlayerGolfer), "TryGetBestLockOnTarget")]
         [HarmonyTranspiler]
         private static IEnumerable<CodeInstruction> RedirectLockOn(IEnumerable<CodeInstruction> instructions, MethodBase original) =>
-            ControllerAimPatches.Redirect(instructions, original, TransformOfForRocketLauncher);
+            ControllerAimPatches.Redirect(instructions, original, TransformOfForLockOnWeapon);
 
         /// <summary>PlayerInventory's local function that updates the rocket launcher's lock-on each frame.</summary>
         private static MethodBase RocketLauncherLockOn() =>
@@ -91,11 +92,23 @@ namespace SBGVR.Controls
         {
             private static MethodBase TargetMethod() => RocketLauncherLockOn();
 
-            private static void Prefix() => ControllerAim.PickingRocketLauncherTarget = true;
+            private static void Prefix() => ControllerAim.PickingLockOnWeaponTarget = true;
 
             private static Exception Finalizer(Exception __exception)
             {
-                ControllerAim.PickingRocketLauncherTarget = false;
+                ControllerAim.PickingLockOnWeaponTarget = false;
+                return __exception;
+            }
+        }
+
+        [HarmonyPatch(typeof(PlayerInventory), "LocalPlayerUpdateSwitcherooLockOnTarget")]
+        internal static class SwitcherooScope
+        {
+            private static void Prefix() => ControllerAim.PickingLockOnWeaponTarget = true;
+
+            private static Exception Finalizer(Exception __exception)
+            {
+                ControllerAim.PickingLockOnWeaponTarget = false;
                 return __exception;
             }
         }

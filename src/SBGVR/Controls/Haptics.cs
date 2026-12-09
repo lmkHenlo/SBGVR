@@ -178,12 +178,12 @@ namespace SBGVR.Controls
 
         /// <summary>
         /// The charging rumble: on both controllers while you charge a swing, rising with the charge; on the aiming
-        /// controller while you charge the railgun, rising with its charge.
+        /// controller while you charge the railgun or fireball, rising with its charge.
         /// </summary>
-        private static void ReadCharges(out float swing, out float railgun)
+        private static void ReadCharges(out float swing, out float aiming)
         {
             swing = 0f;
-            railgun = 0f;
+            aiming = 0f;
 
             var golfer = GameManager.LocalPlayerAsGolfer;
             if (golfer != null && golfer.IsChargingSwing)
@@ -194,7 +194,18 @@ namespace SBGVR.Controls
             {
                 var use = player.NetworkedCurrentItemUse;
                 if (use == ItemUseType.Charging || use == ItemUseType.FullyCharged)
-                    railgun = 0.08f + 0.32f * Mathf.Clamp01(player.NetworkitemNormalizedCharge);
+                    aiming = 0.08f + 0.32f * Mathf.Clamp01(player.NetworkitemNormalizedCharge);
+            }
+
+            var inventory = GameManager.LocalPlayerInventory;
+            if (inventory != null && inventory.IsUsingFireball() && GameManager.ItemSettings != null)
+            {
+                var chargeDuration = inventory.CurrentItemUse == ItemUseType.Alt
+                    ? GameManager.ItemSettings.FireballAirhornReactionChargeDuration
+                    : GameManager.ItemSettings.FireballChargeDuration;
+                var elapsed = BMath.GetTimeSince(inventory.ItemUseTimestamp);
+                if (chargeDuration > 0f && elapsed >= 0f && elapsed < chargeDuration)
+                    aiming = Mathf.Max(aiming, 0.08f + 0.27f * Mathf.Clamp01(elapsed / chargeDuration));
             }
         }
 

@@ -99,17 +99,25 @@ namespace SBGVR
             // Weapons aim along the controller (VR Controls.ControllerAiming) or, in first person, the head. While
             // neither applies, the patched methods read the game camera exactly as before.
             const string aiming = "Aiming with the controller or head";
-            const string lockOn = aiming + ": rocket launcher lock-on";
-            const string lockOnScope = lockOn + " (scope)";
+            const string lockOn = aiming + ": rocket launcher and switcheroo lock-on";
+            const string rocketLockOnScope = aiming + ": rocket launcher lock-on (scope)";
+            const string switcherooLockOnScope = aiming + ": switcheroo lock-on (scope)";
             if (!Patch(aiming, typeof(Controls.ControllerAimPatches)))
             {
                 Skipped(lockOn, aiming);
-                Skipped(lockOnScope, aiming);
+                Skipped(rocketLockOnScope, aiming);
+                Skipped(switcherooLockOnScope, aiming);
             }
             else if (Patch(lockOn, typeof(Controls.ControllerAimLockOnPatches)))
-                Patch(lockOnScope, typeof(Controls.ControllerAimLockOnPatches.RocketLauncherScope));
+            {
+                Patch(rocketLockOnScope, typeof(Controls.ControllerAimLockOnPatches.RocketLauncherScope));
+                Patch(switcherooLockOnScope, typeof(Controls.ControllerAimLockOnPatches.SwitcherooScope));
+            }
             else
-                Skipped(lockOnScope, lockOn);
+            {
+                Skipped(rocketLockOnScope, lockOn);
+                Skipped(switcherooLockOnScope, lockOn);
+            }
 
             if (Patch("First person", typeof(View.FirstPersonPatches)))
             {

@@ -125,6 +125,18 @@ namespace SBGVR.Hud
                     range = items.RailgunMaxAimingDistance;
                     layerMask = layerMaskAfterTurning = layers.RailgunAimablesMask;
                     break;
+                case ItemType.Fireball:
+                    backmost = inventory.GetFireballBallPosition();
+                    forward = inventory.GetFireballForward();
+                    range = items.FireballMaxAimingDistance;
+                    layerMask = layerMaskAfterTurning = layers.FireballHittablesMask;
+                    break;
+                case ItemType.Switcheroo:
+                    backmost = inventory.GetSwitcherooTipPosition();
+                    forward = inventory.GetSwitcherooTipForward();
+                    range = items.SwitcherooMaxAimingDistance;
+                    layerMask = layerMaskAfterTurning = layers.SwitcherooHittablesMask;
+                    break;
                 default:
                     return false;
             }

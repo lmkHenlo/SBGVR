@@ -40,6 +40,7 @@ namespace SBGVR.Hud
         {
             "duelingPistolReticle", "elephantGunReticle", "rocketLauncherReticle", "freezeBombReticle",
             "flashCameraReticle", "thunderstormReticle", "railgunNonZoomReticle", "railgunZoomReticle",
+            "fireballReticle", "switcherooReticle", "wallReticle",
         };
 
         private static readonly AccessTools.FieldRef<ReticleManager, Reticle>[] Reticles = CreateReticleRefs();
@@ -65,15 +66,16 @@ namespace SBGVR.Hud
         /// <summary>The gun crosshairs, placed at the game's own aim point (<see cref="GameAimPoint"/>).</summary>
         private static bool IsGun(string reticleField) =>
             reticleField == "duelingPistolReticle" || reticleField == "elephantGunReticle" ||
-            reticleField == "rocketLauncherReticle" || reticleField.StartsWith("railgun");
+            reticleField == "rocketLauncherReticle" || reticleField.StartsWith("railgun") ||
+            reticleField == "fireballReticle" || reticleField == "switcherooReticle";
 
         /// <summary>
-        /// Whether the aim line draws to this reticle: the dueling pistol, elephant gun, rocket launcher and
-        /// freeze bomb, but not the railgun, thunderstorm or flash camera.
+        /// Whether the aim line draws to this reticle: the dueling pistol, elephant gun, rocket launcher, freeze bomb,
+        /// fireball and switcheroo, but not the railgun, thunderstorm, wall or flash camera.
         /// </summary>
         private static bool DrawsAimLine(string reticleField) =>
             !reticleField.StartsWith("railgun") && reticleField != "thunderstormReticle" &&
-            reticleField != "flashCameraReticle";
+            reticleField != "wallReticle" && reticleField != "flashCameraReticle";
 
         private static AccessTools.FieldRef<ReticleManager, Reticle>[] CreateReticleRefs()
         {

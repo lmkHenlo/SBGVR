@@ -400,14 +400,23 @@ namespace SBGVR.Controls
 
         /// <summary>
         /// Whether the item is being used: its shot or other use (<c>ItemUseType.Regular</c> or <c>Alt</c>). Not
-        /// while the railgun charges (<c>Charging</c>, then <c>FullyCharged</c> until you let go), which is still
-        /// aiming: its shot is taken from the camera when it switches to <c>Regular</c>. The railgun is the only
-        /// item that charges.
+        /// while the railgun charges (<c>Charging</c>, then <c>FullyCharged</c> until you let go), and not while
+        /// the fireball charges up before launch: both are still aiming and take their shot from the camera when
+        /// they fire.
         /// </summary>
         private static bool IsFiring(PlayerInventory inventory)
         {
             var use = inventory.CurrentItemUse;
-            return use == ItemUseType.Regular || use == ItemUseType.Alt;
+            if (use != ItemUseType.Regular && use != ItemUseType.Alt) return false;
+            if (inventory.IsUsingFireball() && GameManager.ItemSettings != null)
+            {
+                var chargeDuration = use == ItemUseType.Alt
+                    ? GameManager.ItemSettings.FireballAirhornReactionChargeDuration
+                    : GameManager.ItemSettings.FireballChargeDuration;
+                if (BMath.GetTimeSince(inventory.ItemUseTimestamp) < chargeDuration) return false;
+            }
+
+            return true;
         }
 
         private static float GetPitch(CameraView view)

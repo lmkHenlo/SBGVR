@@ -81,6 +81,24 @@ namespace SBGVR.Controls
         [HarmonyPostfix]
         private static void FreezeBomb(PlayerAudio __instance) => Shot(__instance, 0.6f, 0.12f, "freeze bomb shot");
 
+        [HarmonyPatch(typeof(PlayerAudio), "PlayFireballLaunchForAllClients")]
+        [HarmonyPostfix]
+        private static void Fireball(PlayerAudio __instance) => Shot(__instance, 0.85f, 0.18f, "fireball launch");
+
+        [HarmonyPatch(typeof(PlayerInventory), "OnShotSwitcheroo")]
+        [HarmonyPostfix]
+        private static void Switcheroo(PlayerInventory __instance)
+        {
+            try
+            {
+                if (__instance.isLocalPlayer) Haptics.Play(HapticHands.Aiming, 0.7f, 0.12f, "switcheroo shot");
+            }
+            catch (Exception exception)
+            {
+                HapticFailures.Report("switcheroo shot", exception);
+            }
+        }
+
         private static void Shot(PlayerAudio audio, float strength, float seconds, string what)
         {
             try
@@ -223,6 +241,20 @@ namespace SBGVR.Controls
         [HarmonyPatch(typeof(PlayerAudio), "PlayLandminePlantForAllClients")]
         [HarmonyPostfix]
         private static void LandminePlanted(PlayerAudio __instance) => Light(__instance, 0.4f, 0.08f, "landmine planted");
+
+        [HarmonyPatch(typeof(PlayerInventory), "PlayWallStaffPlacedEffectsInternal")]
+        [HarmonyPostfix]
+        private static void WallPlaced(PlayerInventory __instance)
+        {
+            try
+            {
+                if (__instance.isLocalPlayer) Haptics.Play(HapticHands.Both, 0.45f, 0.1f, "wall placed");
+            }
+            catch (Exception exception)
+            {
+                HapticFailures.Report("wall placed", exception);
+            }
+        }
 
         [HarmonyPatch(typeof(PlayerAudio), "PlayOrbitalLaserActivationLocalOnly")]
         [HarmonyPostfix]

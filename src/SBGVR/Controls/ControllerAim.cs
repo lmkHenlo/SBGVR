@@ -39,8 +39,8 @@ namespace SBGVR.Controls
         private static Camera _offsetCamera;
         private static VrCameraOffset _offset;
 
-        /// <summary>Set while the game picks the rocket launcher's lock-on target (shared with golf swings).</summary>
-        internal static bool PickingRocketLauncherTarget;
+        /// <summary>Set while the game picks a lock-on weapon's target (rocket launcher or switcheroo; shared with golf swings).</summary>
+        internal static bool PickingLockOnWeaponTarget;
 
         /// <summary>
         /// The transform the aiming code should read for <paramref name="component"/>: a stand-in on the
@@ -59,9 +59,9 @@ namespace SBGVR.Controls
             return component.transform;
         }
 
-        /// <summary><see cref="TransformOf"/>, only while the game is picking the rocket launcher's target.</summary>
-        internal static Transform TransformOfForRocketLauncher(Component component) =>
-            PickingRocketLauncherTarget ? TransformOf(component) : component.transform;
+        /// <summary><see cref="TransformOf"/>, only while the game is picking a lock-on weapon's target.</summary>
+        internal static Transform TransformOfForLockOnWeapon(Component component) =>
+            PickingLockOnWeaponTarget ? TransformOf(component) : component.transform;
 
         /// <summary>
         /// The ray weapons aim along when it isn't the game camera's: the controller's (<see cref="TryGetAimRay"/>),
