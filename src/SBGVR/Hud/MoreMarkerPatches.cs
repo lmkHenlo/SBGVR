@@ -35,10 +35,10 @@ namespace SBGVR.Hud
             WorldMarker.Place(___rectTransform, position, inWorld, inWorld ? PlayerOf(___target) : null);
         }
 
-        // The timer over a player in Jumbo Burger giant form.
-        [HarmonyPatch(typeof(JumboBurgerGiantFormTimerUi), nameof(JumboBurgerGiantFormTimerUi.OnPostPostLateBUpdate))]
+        // World-space timer bars over players (such as Jumbo Burger giant form).
+        [HarmonyPatch(typeof(TimerBarUi), nameof(TimerBarUi.OnPostPostLateBUpdate))]
         [HarmonyPostfix]
-        private static void GiantFormTimer(
+        private static void TimerBar(
             RectTransform ___rectTransform, Vector3 ___worldPosition, Transform ___parent, PlayerInfo ___parentPlayer)
         {
             WorldMarker.Place(___rectTransform, ___worldPosition, WorldMarker.Enabled && ___parent != null, ___parentPlayer);
