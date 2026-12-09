@@ -1,7 +1,9 @@
 // SBGVR: Super Battle Golf fixes for UUVR.
 // Copyright (c) 2026 lmkHenlo. Licensed under the GNU GPL v3.0 or later; see LICENSE.
 
+using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
@@ -60,6 +62,9 @@ namespace SBGVR.Hud
         private readonly List<bool> _drawsAimLine = new List<bool>();
         /// <summary>For each entry in <see cref="_reticles"/>: whether it's a gun's crosshair.</summary>
         private readonly List<bool> _isGun = new List<bool>();
+        /// <summary>For each entry in <see cref="_reticles"/>: whether it's the wall placement reticle.</summary>
+        private readonly List<bool> _isWall = new List<bool>();
+        private static bool _wallAimUnavailable;
         private float _logDistance;
         private bool _wasShowing;
 
@@ -103,6 +108,7 @@ namespace SBGVR.Hud
             _reticles.Clear();
             _drawsAimLine.Clear();
             _isGun.Clear();
+            _isWall.Clear();
             if (SingletonBehaviour<ReticleManager>.HasInstance)
             {
                 var manager = SingletonBehaviour<ReticleManager>.Instance;
@@ -113,6 +119,7 @@ namespace SBGVR.Hud
                     _reticles.Add(component);
                     _drawsAimLine.Add(DrawsAimLine(ReticleFields[i]));
                     _isGun.Add(IsGun(ReticleFields[i]));
+                    _isWall.Add(ReticleFields[i] == "wallReticle");
                 }
 
                 var disallowed = DisallowedReticle(manager);
@@ -121,6 +128,7 @@ namespace SBGVR.Hud
                     _reticles.Add(disallowed.transform);
                     _drawsAimLine.Add(false);
                     _isGun.Add(false);
+                    _isWall.Add(false);
                 }
             }
 
@@ -129,12 +137,14 @@ namespace SBGVR.Hud
             var showing = false;
             var weaponShowing = false;
             var gunShowing = false;
+            var wallShowing = false;
             for (var i = 0; i < _reticles.Count; i++)
             {
                 if (camera == null || !_reticles[i].gameObject.activeSelf) continue;
                 showing = true;
                 if (_drawsAimLine[i]) weaponShowing = true;
                 if (_isGun[i]) gunShowing = true;
+                if (_isWall[i]) wallShowing = true;
             }
 
             var point = Vector3.zero;
@@ -151,9 +161,14 @@ namespace SBGVR.Hud
 
                 // A gun's crosshair: where the game will send the shot. It lies on this ray (the game casts the
                 // same one), so only its distance is taken, up to the gun's range rather than MaximumDistance.
-                var distance = gunShowing && GameAimPoint.TryGet(out var gunPoint, out var range)
-                    ? Mathf.Clamp(Vector3.Distance(origin, gunPoint), MinimumDistance, Mathf.Max(MinimumDistance, range))
-                    : AimDistance(origin, direction);
+                // The wall reticle uses the game's own wall placement aim point so it matches the wall preview.
+                float distance;
+                if (gunShowing && GameAimPoint.TryGet(out var gunPoint, out var range))
+                    distance = Mathf.Clamp(Vector3.Distance(origin, gunPoint), MinimumDistance, Mathf.Max(MinimumDistance, range));
+                else if (wallShowing && TryGetWallAimPoint(out var wallPoint))
+                    distance = Mathf.Clamp(Vector3.Distance(origin, wallPoint), MinimumDistance, MaximumDistance);
+                else
+                    distance = AimDistance(origin, direction);
                 var target = Mathf.Log(distance);
                 _logDistance = _wasShowing
                     ? Mathf.Lerp(_logDistance, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime / GlideSeconds))
@@ -216,6 +231,33 @@ namespace SBGVR.Hud
             var offset = scale > 0f ? reticle.transform.InverseTransformVector(AimPoint - origin) : Vector3.zero;
             Plugin.Log.LogInfo($"[diag] Aim line: '{reticle.name}' is drawn centred {offset.x:0.#}, {offset.y:0.#} " +
                                "HUD units from its origin; the line ends at the drawn centre.");
+        }
+
+        /// <summary>The game's own wall placement point, or false if unavailable.</summary>
+        private static bool TryGetWallAimPoint(out Vector3 point)
+        {
+            point = default;
+            if (_wallAimUnavailable) return false;
+
+            try
+            {
+                return TryGetWallAimPointFromGame(out point);
+            }
+            catch (Exception exception) when (exception is MissingMemberException || exception is TypeLoadException)
+            {
+                _wallAimUnavailable = true;
+                Plugin.Log.LogError($"Wall reticle: the game's wall aiming code has changed ({exception.GetBaseException().Message}). " +
+                                    "Wall reticle uses SBGVR's own raycast instead.");
+                return false;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryGetWallAimPointFromGame(out Vector3 point)
+        {
+            point = default;
+            var inventory = GameManager.LocalPlayerInventory;
+            return inventory != null && inventory.TryGetWallAimPoint(out point, out _);
         }
 
         /// <summary>How far along the aim it meets something solid, past the local player.</summary>

@@ -408,7 +408,7 @@ namespace SBGVR.Controls
         {
             var use = inventory.CurrentItemUse;
             if (use != ItemUseType.Regular && use != ItemUseType.Alt) return false;
-            if (inventory.IsUsingFireball() && GameManager.ItemSettings != null)
+            if (inventory.GetEffectivelyEquippedItem(false) == ItemType.Fireball && GameManager.ItemSettings != null)
             {
                 var chargeDuration = use == ItemUseType.Alt
                     ? GameManager.ItemSettings.FireballAirhornReactionChargeDuration

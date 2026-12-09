@@ -198,14 +198,19 @@ namespace SBGVR.Controls
             }
 
             var inventory = GameManager.LocalPlayerInventory;
-            if (inventory != null && inventory.IsUsingFireball() && GameManager.ItemSettings != null)
+            if (inventory != null && GameManager.ItemSettings != null &&
+                inventory.GetEffectivelyEquippedItem(false) == ItemType.Fireball)
             {
-                var chargeDuration = inventory.CurrentItemUse == ItemUseType.Alt
-                    ? GameManager.ItemSettings.FireballAirhornReactionChargeDuration
-                    : GameManager.ItemSettings.FireballChargeDuration;
-                var elapsed = BMath.GetTimeSince(inventory.ItemUseTimestamp);
-                if (chargeDuration > 0f && elapsed >= 0f && elapsed < chargeDuration)
-                    aiming = Mathf.Max(aiming, 0.08f + 0.27f * Mathf.Clamp01(elapsed / chargeDuration));
+                var fireballUse = inventory.CurrentItemUse;
+                if (fireballUse == ItemUseType.Regular || fireballUse == ItemUseType.Alt)
+                {
+                    var chargeDuration = fireballUse == ItemUseType.Alt
+                        ? GameManager.ItemSettings.FireballAirhornReactionChargeDuration
+                        : GameManager.ItemSettings.FireballChargeDuration;
+                    var elapsed = BMath.GetTimeSince(inventory.ItemUseTimestamp);
+                    if (chargeDuration > 0f && elapsed >= 0f && elapsed < chargeDuration)
+                        aiming = Mathf.Max(aiming, 0.08f + 0.27f * Mathf.Clamp01(elapsed / chargeDuration));
+                }
             }
         }
 
