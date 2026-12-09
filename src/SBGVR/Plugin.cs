@@ -72,6 +72,7 @@ namespace SBGVR
                 Add(host, "Menu lists clipped in VR: rectangle clips", typeof(Hud.VrUiMasks));
             else
                 Skipped("Menu lists clipped in VR: rectangle clips", "Menu lists clipped in VR");
+            Patch("UI particle effects in VR", typeof(Hud.UiParticlePatches));
             Add(host, "Main menu background", typeof(Comfort.MenuBackground));
             Add(host, "Controller layout in the main menu", typeof(Hud.MenuControlsPanel));
             Add(host, "Recenter key", typeof(Comfort.Recenter));
